@@ -26,7 +26,8 @@ function paStart() {
   PA.from = t; PA.lastNow = t; paResync(t);
   $("#playbtn").setAttribute("aria-pressed", "true"); $("#gamebtn").setAttribute("aria-pressed", "false");
   if (!S.player.playing) togglePlay();
-  toast("Play along: frets 1-5, strum Up / Down (or a guitar controller). Space pauses, Esc stops");
+  if (performance.now() - (GV.tipAt || -1e9) > 1500)        // don't cover the first-time timing tip
+    toast("Play along: frets 1-5, strum Up / Down (or a guitar controller). Space pauses, Esc stops");
 }
 function paStop() {
   if (!PA.on) return;
@@ -279,6 +280,8 @@ window.addEventListener("keydown", (e) => {
     if (pads.length) padStartSetup(pads[0]); else toast("No controller seen yet: press a button on it first", true);
   } else if ((e.key === "t" || e.key === "T") && !S.player.playing) {
     e.preventDefault(); e.stopImmediatePropagation(); paApplyTiming();
+  } else if (e.key === "f" || e.key === "F") {
+    e.preventDefault(); e.stopImmediatePropagation(); gameFull(!document.body.classList.contains("gamefull"));
   } else if (e.key === "p" || e.key === "P") {
     e.preventDefault(); e.stopImmediatePropagation(); paStart();
   } else if (e.key === " " && PA.cal) {

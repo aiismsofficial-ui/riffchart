@@ -80,7 +80,7 @@ $("#rptbtn").addEventListener("click", toggleReports);
 $("#rclose2").addEventListener("click", () => { $("#reports").hidden = true; });
 $("#rhere").addEventListener("click", reportSpot);
 window.addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || (e.target.matches && e.target.matches("input, select, textarea"))) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || S.game || (e.target.matches && e.target.matches("input, select, textarea"))) return;
   if (e.key === "f" || e.key === "F") { e.preventDefault(); e.stopImmediatePropagation(); reportSpot(); }
 }, true);
 loadReports();

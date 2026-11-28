@@ -181,3 +181,7 @@ kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-wi
 .tempopanel li .lockbtn.on { color: var(--accent); }
 .tempopanel li input:disabled { opacity: .6; }
 .tempopanel .icon { width: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+/* full-screen Game view (F): only the highway */
+body.editor.gamefull { grid-template-rows: 1fr; }
+body.gamefull .etop, body.gamefull .toolbar, body.gamefull .keys, body.gamefull #ov { display: none; }
+body.gamefull #game { width: 100%; }

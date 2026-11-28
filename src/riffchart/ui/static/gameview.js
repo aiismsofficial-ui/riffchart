@@ -47,10 +47,19 @@ function setGame(on) {
   if (!GV.canvas) gameInit();
   S.game = !!on;
   if (!S.game && typeof paStop === "function") paStop();
+  if (!S.game) gameFull(false);
+  zoomForView();                                          // editor.js: the game's note speed here, the editing zoom there
   GV.canvas.hidden = !S.game; hw.style.visibility = S.game ? "hidden" : "";
   $("#gamebtn").setAttribute("aria-pressed", String(S.game)); $("#editviewbtn").setAttribute("aria-pressed", String(!S.game));
   $("#tip").hidden = true;
-  if (S.game) { gameImages(); toast("Game view: what Clone Hero shows at this note speed. Read-only; G to edit again"); }
+  if (S.game) {
+    gameImages();
+    let first = false;
+    try { first = !localStorage.getItem("riffchart.tipTiming"); localStorage.setItem("riffchart.tipTiming", "1"); } catch { /* no storage */ }
+    if (first) GV.tipAt = performance.now();
+    if (first) toast("Tip: everyone's PC and ears differ a little. Press P, play along for a minute, then Space and T: the editor's timing then matches how you play in Clone Hero", false, 12000);
+    else toast("Game view: what Clone Hero shows at this note speed. Read-only; G to edit again");
+  }
 }
 
 // ---------------------------------------------------------------- geometry
@@ -180,8 +189,8 @@ function gameFrame(now) {
   g.font = "600 12px system-ui, sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic";
   g.fillStyle = "rgba(255,255,255,.7)";
   const pa = typeof PA !== "undefined" && PA.on;
-  g.fillText(pa ? `Playing along · ${S.diff[0].toUpperCase()}${S.diff.slice(1)} · frets 1-5, strum Up / Down · Space pause · Esc stop`
-    : `Game view · Note speed ${$("#nsval").textContent} · ${S.diff[0].toUpperCase()}${S.diff.slice(1)} · G to edit · P to play along`, 12, h - 12);
+  g.fillText(pa ? `Playing along · ${S.diff[0].toUpperCase()}${S.diff.slice(1)} · frets 1-5, strum Up / Down · Space pause · F full screen · Esc stop`
+    : `Game view · Note speed ${$("#nsval").textContent} · ${S.diff[0].toUpperCase()}${S.diff.slice(1)} · G to edit · P to play along · F full screen`, 12, h - 12);
   if (pa) paHud(g, w, h);
 }
 
@@ -232,5 +241,17 @@ window.addEventListener("keydown", (e) => {
   if (e.target.closest && e.target.closest("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey || !S.chart) return;
   if (e.key === "g" || e.key === "G") { e.preventDefault(); setGame(!S.game); }
   else if ((e.key === "p" || e.key === "P") && S.game) { e.preventDefault(); paStart(); }
+  else if ((e.key === "f" || e.key === "F") && S.game) { e.preventDefault(); gameFull(!document.body.classList.contains("gamefull")); }
   else if (e.key === "Escape" && S.game) setGame(false);
 });
+
+// full screen (F in the Game view): only the highway, the whole screen tall like Clone Hero
+function gameFull(on) {
+  const was = document.body.classList.contains("gamefull");
+  if (on === was) return;
+  document.body.classList.toggle("gamefull", on);
+  if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  setTimeout(() => window.dispatchEvent(new Event("resize")), 50);
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) gameFull(false); });

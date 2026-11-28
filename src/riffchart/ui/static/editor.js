@@ -12,9 +12,9 @@ const PART = ["bass", "keys"].includes(new URLSearchParams(location.search).get(
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 let toastTimer;
-function toast(msg, bad = false) {
+function toast(msg, bad = false, ms = 0) {
   const t = $("#toast"); t.textContent = msg; t.classList.toggle("bad", bad); t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), bad ? 6000 : 3000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), ms || (bad ? 6000 : 3000));
 }
 function bsearch(arr, x) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < x) lo = m + 1; else hi = m; } return lo; }
 function fmtTime(s) {
@@ -83,10 +83,13 @@ class Tempo {
 // ---------------------------------------------------------------- state
 const S = {
   chart: null, tempo: null, player: null, peaks: [], diff: "expert", view: "single",
-  ns: 7, game: false, division: 16, hover: null, lastT: 0, tracks: {}, lines: [], sections: [],
+  ns: 3, nsEdit: 3, nsGame: 7, game: false, division: 16, hover: null, lastT: 0, tracks: {}, lines: [], sections: [],
 };
 // Zoom is Clone Hero's Note Speed: the editor shows as many seconds above the strike line as Clone Hero does at
 // that speed. Measured in game (bot recordings, 2026-11-27): seconds visible = 7.2 / note speed at Highway Length 100%.
+// two zooms: the Edit view defaults to note speed 3 (about 2.4 s of the song, room to chart), the Game view and Play
+// along to Clone Hero's default 7 (what the game shows); each view remembers its own.
+const NS_EDIT_DEFAULT = 3;
 const NS_DEFAULT = 7, NS_MIN = 1, NS_MAX = 20, NS_SECS = 7.2, STRIKE_F = 0.82;
 const nsSeconds = (ns) => NS_SECS / ns;
 Object.defineProperty(S, "pps", { get: () => (H || 800) * STRIKE_F / nsSeconds(S.ns) });   // pixels per second
@@ -448,16 +451,26 @@ function barStep(dir) {
 }
 function setZoom(ns) {
   S.ns = Math.round(Math.max(NS_MIN, Math.min(NS_MAX, ns)) * 10) / 10;
+  if (S.game) S.nsGame = S.ns; else S.nsEdit = S.ns;
   showZoom(); savePrefs();
 }
+function zoomForView() {            // the Game view and Play along use the game's note speed, editing its own zoom
+  S.ns = S.game ? S.nsGame : S.nsEdit;
+  showZoom();
+}
 function showZoom() {
-  const ns = S.ns, secs = nsSeconds(ns);
+  const ns = S.ns, secs = nsSeconds(ns), def = S.game ? NS_DEFAULT : NS_EDIT_DEFAULT;
   $("#zoom").value = ns;
   $("#nsval").textContent = Number.isInteger(ns) ? String(ns) : ns.toFixed(1);
-  $("#nsreset").disabled = ns === NS_DEFAULT;
-  $("#zoomlbl").title = `Note speed, in Clone Hero's Note Speed: what you see in Clone Hero at Note Speed ${$("#nsval").textContent} ` +
-    `(Highway Length 100%), ${secs.toFixed(2)} s of notes before the strike line. Clone Hero's default is ${NS_DEFAULT}. ` +
-    `Lower shows more of the song. Ctrl + wheel, + and -`;
+  $("#nsreset").disabled = ns === def;
+  $("#nsreset").textContent = S.game ? "Game default" : "Default";
+  $("#nsreset").title = S.game ? `Back to Clone Hero's default Note Speed (${NS_DEFAULT})` : `Back to the editing default (${NS_EDIT_DEFAULT}: about ${nsSeconds(NS_EDIT_DEFAULT).toFixed(1)} s of the song)`;
+  $("#zoomlbl").firstChild.textContent = S.game ? "Note speed " : "Zoom ";
+  $("#zoomlbl").title = S.game
+    ? `Note speed, in Clone Hero's numbers: what you see in Clone Hero at Note Speed ${$("#nsval").textContent} (Highway Length 100%), ` +
+      `${secs.toFixed(2)} s of notes before the strike line. Clone Hero's default is ${NS_DEFAULT}; set yours here to match your game. Ctrl + wheel, + and -`
+    : `Editing zoom, in Clone Hero's Note Speed numbers: ${secs.toFixed(2)} s of the song above the strike line. Lower shows more. ` +
+      `The Game view and Play along keep their own note speed (the game's, ${S.nsGame}). Ctrl + wheel, + and -`;
 }
 function setDiff(d) {
   if (d === "all") S.view = "all"; else { S.view = "single"; S.diff = d; }
@@ -472,7 +485,10 @@ $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button
 $("#speed").addEventListener("change", (e) => setSpeed(parseFloat(e.target.value)));
 $("#grid").addEventListener("change", (e) => { S.division = parseInt(e.target.value, 10); savePrefs(); });
 $("#zoom").addEventListener("input", (e) => setZoom(parseFloat(e.target.value)));
-$("#nsreset").addEventListener("click", () => { setZoom(NS_DEFAULT); toast(`Note speed ${NS_DEFAULT}, Clone Hero's default`); });
+$("#nsreset").addEventListener("click", () => {
+  if (S.game) { setZoom(NS_DEFAULT); toast(`Note speed ${NS_DEFAULT}, Clone Hero's default`); }
+  else { setZoom(NS_EDIT_DEFAULT); toast(`Zoom back to ${NS_EDIT_DEFAULT}`); }
+});
 $("#vsong").addEventListener("input", applyVolumes);
 $("#vguitar").addEventListener("input", applyVolumes);
 $("#delay").addEventListener("change", (e) => {
@@ -578,7 +594,7 @@ hw.addEventListener("pointerleave", () => { S.hover = null; $("#tip").hidden = t
 // ---------------------------------------------------------------- prefs
 const PREF_KEY = "riffchart.editor", OLD_PREF_KEY = "autochart.editor";   // old name: read once
 function savePrefs() {
-  try { localStorage.setItem(PREF_KEY, JSON.stringify({ ns: S.ns, division: S.division, diff: S.diff, view: S.view,
+  try { localStorage.setItem(PREF_KEY, JSON.stringify({ nsEdit: S.nsEdit, nsGame: S.nsGame, division: S.division, diff: S.diff, view: S.view,
     vsong: $("#vsong").value, vguitar: $("#vguitar").value, delay: $("#delay").value, clap: $("#clap").checked, metro: $("#metro").checked })); } catch { /* ignore */ }
 }
 function loadPrefs() {
@@ -586,8 +602,12 @@ function loadPrefs() {
   let p; try { p = JSON.parse(localStorage.getItem(PREF_KEY) || localStorage.getItem(OLD_PREF_KEY) || "null"); } catch { p = null; }
   if (!p) return;
   // before note speeds the zoom was pixels per second (default 260): an untouched default becomes Clone Hero's
-  if (p.ns) S.ns = p.ns;
-  else if (p.pps && p.pps !== 260) S.ns = Math.max(NS_MIN, Math.min(NS_MAX, Math.round(p.pps * NS_SECS / ((H || 800) * STRIKE_F) * 2) / 2));
+  // 1.2 kept one note speed for both views (p.ns): it becomes the game's; editing starts at its own default.
+  // Before that the zoom was pixels per second (default 260)
+  if (p.nsEdit) S.nsEdit = p.nsEdit;
+  else if (p.pps && p.pps !== 260) S.nsEdit = Math.max(NS_MIN, Math.min(NS_MAX, Math.round(p.pps * NS_SECS / ((H || 800) * STRIKE_F) * 2) / 2));
+  if (p.nsGame) S.nsGame = p.nsGame; else if (p.ns) S.nsGame = p.ns;
+  S.ns = S.game ? S.nsGame : S.nsEdit;
   S.division = p.division || S.division; S.diff = p.diff || S.diff; S.view = p.view || S.view;
   showZoom(); $("#grid").value = String(S.division);
   if (p.vsong) $("#vsong").value = p.vsong; if (p.vguitar) $("#vguitar").value = p.vguitar;
