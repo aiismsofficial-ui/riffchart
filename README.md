@@ -9,7 +9,7 @@ lyrics, its own highway and background. No charting experience needed.
 
 Everything runs on your own PC. Your songs and charts are never uploaded anywhere.
 
-**[Download RiffChart 1.2](https://github.com/aiismsofficial-ui/riffchart/releases/latest)** for Windows 10 / 11:
+**[Download RiffChart 1.3](https://github.com/aiismsofficial-ui/riffchart/releases/latest)** for Windows 10 / 11:
 run **RiffChart-Setup.exe** (or unzip the ZIP and double-click `install.bat`), and play your first song a few
 minutes later. A graphics card is optional. Community, help and showcases: **r/RiffChart** on Reddit.
 
@@ -95,14 +95,16 @@ you chart songs you have.
   songs or new songs, or install it in Clone Hero.
   Export to your Clone Hero songs folder, or open a song straight in Clone Hero.
 - **Editor:** vertical highway, one difficulty or all four side by side, synced playback (with speed
-  control, note clap and metronome), zoom set in Clone Hero's own **Note Speed** (7 = what the game shows by
-  default), a **Game view** (G) that plays the chart on a tilted highway the way Clone Hero shows it, and full
+  control, note clap and metronome), zoom in Clone Hero's own **Note Speed** numbers, a **Game view** (G, full
+  screen with F) that plays the chart on a tilted highway the way Clone Hero shows it at its default note speed,
+  **Play along** (P) to play the chart yourself with the keyboard or a guitar controller (score, streak, and a
+  timing check that matches the editor to how you play in Clone Hero), autosave with restore, and full
   editing: add, move and delete notes, sustains, HOPO / tap,
   star power, solos, sections, undo and redo. A sync nudge moves the whole chart earlier or later
   against the audio in 5 ms steps, the song-list preview can be set at the playhead, and every earlier
   version of a chart can be looked at and restored. Sections (Intro, Verse 1, Chorus 1, Guitar Solo…) are named automatically from the audio,
   and can be redone or renamed in the editor. A **tempo map editor** lets you fix BPM and time signatures, tap a tempo, or drag beat lines onto the
-  beats in the waveform. **Lyrics** can be fixed in the editor too: change the words, drag them on the
+  beats in the waveform, and **lock** a marker in time (saved the way Moonscraper saves its anchors). **Lyrics** can be fixed in the editor too: change the words, drag them on the
   waveform, or tap along to time them. After editing Expert, **Easier from Expert** makes
   Hard, Medium and Easy again from it in one click (undoable).
 - **Live playability check:** problems such as impossible chords, notes too fast for the difficulty or
