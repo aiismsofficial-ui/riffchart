@@ -57,8 +57,8 @@
       <div id="mixpop" class="pop" hidden>
         <label title="Band volume">Band <input id="vsong" type="range" min="0" max="1" step="0.05" value="0.8"></label>
         <label title="Volume of the part you're editing" id="vguitarlbl">Guitar <input id="vguitar" type="range" min="0" max="1" step="0.05" value="1"></label>
-        <label title="Extra delay for headphones or speakers that lag (Bluetooth: try 150-250). Raise it if notes reach the line before you hear them.">Audio delay
-          <span><input id="delay" type="number" min="0" max="1000" step="10" value="0" class="num"> ms</span></label>
+        <label title="Shifts the highway (and Play along's judging) against the sound. Higher = notes reach the line later. Play along measures your own timing and sets it for you (T on its results card); Bluetooth headphones may need 150-250.">Timing offset
+          <span><input id="delay" type="number" min="-300" max="1000" step="5" value="0" class="num"> ms</span></label>
         <label title="Click on every note (C)"><input id="clap" type="checkbox"> Note clap <kbd>C</kbd></label>
         <label title="Click on every beat (M)"><input id="metro" type="checkbox"> Metronome <kbd>M</kbd></label>
         <span class="sync" title="Move the whole chart against the audio, for every player (saved in the chart). Notes early: move later. Shift+click = 20 ms. Keys: Shift+[ and Shift+]">Chart sync

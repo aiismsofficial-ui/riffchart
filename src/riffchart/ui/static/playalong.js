@@ -19,7 +19,7 @@ const paMult = () => Math.min(4, 1 + Math.floor(PA.streak / 10));
 function paStart() {
   if (!S.chart || !paTrack()) return;
   if (!S.game) setGame(true);
-  Object.assign(PA, { on: true, hit: new Set(), miss: new Set(), streak: 0, best: 0, score: 0, hits: 0, misses: 0,
+  Object.assign(PA, { on: true, deltas: [], hit: new Set(), miss: new Set(), streak: 0, best: 0, score: 0, hits: 0, misses: 0,
     overstrums: 0, lastHit: -1, heldAtHit: -1, flashes: [], muted: false });
   const t = Math.max(0, S.player.time() - 2);            // two seconds to get ready
   S.player.seek(t);
@@ -68,9 +68,31 @@ function paCandidate(now) {
   const i = PA.next;
   return i < tr.on.length && Math.abs(tr.on[i] - now) <= PA_WINDOW ? i : -1;
 }
+// your timing: how early (-) or late (+) each strum lands against the nearest note, hits and near misses alike
+// (a strum just outside the window still says how far off you are). The results card offers to apply the median.
+function paTiming(now) {
+  const tr = paTrack(), j = bsearch(tr.on, now);
+  let best = null;
+  for (const k of [j - 1, j]) if (k >= 0 && k < tr.on.length && (best === null || Math.abs(tr.on[k] - now) < Math.abs(best))) best = now - tr.on[k];
+  if (best !== null && Math.abs(best) < 0.2) { PA.deltas.push(best); if (PA.deltas.length > 2000) PA.deltas.shift(); }
+}
+function paMedian() {
+  if (!PA.deltas || PA.deltas.length < 16) return null;
+  const a = PA.deltas.slice().sort((x, y) => x - y);
+  return a[a.length >> 1];
+}
+function paApplyTiming() {                                // shift the picture and the judging by your median
+  const m = paMedian();
+  if (m === null) return toast("Play a bit more first (16 strums or more)", true);
+  const now = parseFloat($("#delay").value) || 0, next = Math.round(now + m * 1000);
+  $("#delay").value = next; $("#delay").dispatchEvent(new Event("change"));
+  PA.deltas = [];
+  toast(`Timing offset ${next} ms (was ${now}): the highway and Play along now match how you play. Sound & sync changes it`);
+}
 function paStrum() {
   if (!PA.on || !S.player.playing) return;
   const now = S.player.time(), tr = paTrack(), i = paCandidate(now);
+  paTiming(now);
   if (i >= 0 && paMatches(tr.notes[i][1], paHeld())) return paHit(i, now);
   // a strum just after a HOPO / tap you already hit by fretting is fine (Clone Hero allows it too)
   if (PA.lastHit >= 0 && tr.notes[PA.lastHit][3] !== 0 && now - tr.on[PA.lastHit] < PA_WINDOW * 1.5) return;
@@ -219,15 +241,22 @@ function paHud(g, w, h) {
     return;
   }
   if (!S.player.playing && judged) {                     // paused or the song ended: results
-    const bw = 360, bh = 200, x = (w - bw) / 2, y = h * 0.22;
+    const bw = 460, bh = 214, x = (w - bw) / 2, y = h * 0.22;
     g.globalAlpha = 0.92; g.fillStyle = "#151821"; g.beginPath(); g.roundRect ? g.roundRect(x, y, bw, bh, 14) : g.rect(x, y, bw, bh); g.fill();
     g.globalAlpha = 1; g.textAlign = "center"; g.fillStyle = "#ffffff";
     g.font = "700 40px system-ui, sans-serif"; g.fillText(`${pct}%`, w / 2, y + 62);
     g.font = "500 15px system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.85)";
     g.fillText(`${PA.hits} hit · ${PA.misses} missed · ${PA.overstrums} overstrum${PA.overstrums === 1 ? "" : "s"}`, w / 2, y + 96);
     g.fillText(`Best streak ${PA.best} · Score ${PA.score.toLocaleString()}`, w / 2, y + 122);
+    const md = paMedian();
+    if (md !== null) {
+      const ms = Math.round(md * 1000);
+      g.fillStyle = Math.abs(ms) >= 15 ? "#f5a524" : "rgba(255,255,255,.75)";
+      g.fillText(Math.abs(ms) < 15 ? `Your timing: right on (${ms >= 0 ? "+" : ""}${ms} ms)`
+        : `Your timing: ${Math.abs(ms)} ms ${ms > 0 ? "late" : "early"} on average · T to adjust the timing offset`, w / 2, y + 146);
+    }
     g.font = "500 13px system-ui, sans-serif"; g.fillStyle = "rgba(255,255,255,.6)";
-    g.fillText("Space to keep playing · P to start over from here · C controller setup · Esc to stop", w / 2, y + 162);
+    g.fillText("Space to keep playing · P to start over from here · C controller setup · Esc to stop", w / 2, y + 176);
   }
 }
 
@@ -248,6 +277,8 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault(); e.stopImmediatePropagation();
     const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
     if (pads.length) padStartSetup(pads[0]); else toast("No controller seen yet: press a button on it first", true);
+  } else if ((e.key === "t" || e.key === "T") && !S.player.playing) {
+    e.preventDefault(); e.stopImmediatePropagation(); paApplyTiming();
   } else if (e.key === "p" || e.key === "P") {
     e.preventDefault(); e.stopImmediatePropagation(); paStart();
   } else if (e.key === " " && PA.cal) {

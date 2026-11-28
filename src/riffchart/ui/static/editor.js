@@ -476,7 +476,7 @@ $("#nsreset").addEventListener("click", () => { setZoom(NS_DEFAULT); toast(`Note
 $("#vsong").addEventListener("input", applyVolumes);
 $("#vguitar").addEventListener("input", applyVolumes);
 $("#delay").addEventListener("change", (e) => {
-  const ms = Math.max(0, Math.min(1000, parseFloat(e.target.value) || 0));
+  const ms = Math.max(-300, Math.min(1000, parseFloat(e.target.value) || 0));
   e.target.value = ms; if (S.player) S.player.setDelay(ms); savePrefs();
 });
 ["clap", "metro"].forEach((id) => $("#" + id).addEventListener("change", () => { ensureAudioCtx(); savePrefs(); }));
