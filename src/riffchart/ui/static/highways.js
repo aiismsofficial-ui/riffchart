@@ -342,6 +342,7 @@ async function initBackgrounds() {
   for (const p of r.presets) {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = p.name; b.dataset.id = p.id;
+    b.title = `Preview the ${p.name} background (a looping video behind the highway)`;
     b.addEventListener("click", () => pickBg(p, b));
     box.appendChild(b);
   }
@@ -424,3 +425,54 @@ chState();
     if (d) load(d, d.id, d.has_pattern); else load({ ...blank, name: "My highway" });
   } catch (e) { toast(e.message, true); }
 })();
+
+// ---------- tooltips for every control (new users: what each one does)
+const TIPS = {
+  top: "The highway's colour at the far end and the near end (it blends into the middle colour)",
+  bottom: "The highway's colour in the middle",
+  rail: "The colour of the highway's two edges",
+  divider: "The colour of the thin lines between the five lanes",
+  rail_style: "How the edges look: a solid bar, a glowing neon tube, a double line, or chrome",
+  rail_width: "How thick the edges are",
+  glow: "How much the edges glow",
+  lanes: "Show thin lines between the lanes",
+  lane_style: "How the lane lines look",
+  lane_width: "How thick the lane lines are",
+  fret_tint: "Tint each lane with its fret colour (green, red, yellow, blue, orange)",
+  center_glow: "A soft light down the middle of the highway",
+  vignette: "Darken the sides of the highway so the middle stands out",
+  anim: "An animation on the highway. Animated highways play in Clone Hero when installed; on a single song Clone Hero shows the still picture",
+  bg_preset: "An animated background in the same colours, installed together with the highway",
+  anim_color: "The colour of the animation",
+  anim_strength: "How strong the animation is",
+  anim_speed: "How fast the animation moves",
+  anim_seconds: "How long one loop of the animation is (longer = less repetitive, bigger file)",
+  pattern_opacity: "How strongly your picture shows on the highway",
+  pattern_fit: "How your picture fills the highway: mirrored repeats join without a seam",
+  pattern_blend: "How your picture mixes with the colours: Screen lightens, Multiply darkens",
+  pattern_grey: "Use your picture in black and white, so it takes the highway's colours",
+  text: "Words written down the highway, e.g. your name or band",
+  text_color: "The colour of the text",
+  text_opacity: "How strongly the text shows",
+  text_size: "How big the text is",
+};
+const IDTIPS = {
+  name: "The design's name (shown in Clone Hero's highway list once installed)",
+  new: "Start a new design from scratch",
+  save: "Save this design (songs using it are updated)",
+  saveas: "Save it as a new design and keep the original",
+  delete: "Delete this design (asks first)",
+  scroll: "Scroll the preview like the game",
+  libdefault: "The highway newly charted songs get",
+  chhwbtn: "Switch Clone Hero between each song's own highway and your installed (animated) highway. Close Clone Hero first",
+  chbgbtn: "Switch Clone Hero between each song's own background and your installed background video. Close Clone Hero first",
+};
+function applyTips() {
+  for (const [k, t] of Object.entries(TIPS)) document.querySelectorAll(`[data-k="${k}"]`).forEach((el) => { if (!el.title) el.title = t; });
+  for (const [id, t] of Object.entries(IDTIPS)) { const el = document.getElementById(id); if (el && !el.title) el.title = t; }
+  const how = document.querySelector(".hw-how summary"); if (how) how.title = "What a song's own highway / background is, and what installing in Clone Hero does";
+  document.querySelectorAll("#designs .hw-item").forEach((b) => { if (!b.title) b.title = "Open this design to change it"; });
+  document.querySelectorAll("#starters .hw-item").forEach((b) => { if (!b.title) b.title = "Start a new design from this one (a copy: change anything, then Save)"; });
+}
+applyTips();
+new MutationObserver(applyTips).observe(document.body, { childList: true, subtree: true });

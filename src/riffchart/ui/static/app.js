@@ -158,7 +158,7 @@ function renderJobs() {
     const acts = j.status === "queued" ? `<button class="ghost small" data-cancel="${j.id}">Cancel</button>`
       : j.status === "running" ? ""
       : (j.status === "failed" ? `<button class="ghost small" data-retry="${j.id}">Retry</button>` : "") +
-        (ready ? `<a class="btn ghost small" href="${editorUrl(j.song)}">Open in editor</a>` : "") +
+        (ready ? `<a class="btn ghost small" href="${editorUrl(j.song)}" title="Open the new chart in the editor">Open in editor</a>` : "") +
         `<button class="ghost small icon" data-cancel="${j.id}" title="Remove from this list" aria-label="Remove from this list">✕</button>`;
     const label = j.target ? `Re-charting ${j.name}` : j.name;
     return `<li class="job ${j.status}"><div class="name">${esc(label)}<span class="tag ${j.status}">${j.status}</span></div>
@@ -243,29 +243,29 @@ function renderSongs() {
     const id = esc(s.id);
     const art = s.art ? `/api/songs/${encodeURIComponent(s.id)}/file/${s.art}` : "";
     const testBtn = (cls, label) => `<button class="${cls}" data-test="${id}" data-diff="expert" ${chExe ? 'title="Open in Clone Hero on Expert (the bot plays it)"' : 'disabled title="Clone Hero.exe not found (configs/preview.yaml)"'}${label ? "" : ` aria-label="Play ${esc(s.title)} in Clone Hero"`}>${label || PLAY_SVG}</button>`;
-    const menu = (cls) => `<div class="menu"><button class="${cls}" data-menu="${id}" aria-label="More actions for ${esc(s.title)}" aria-haspopup="true">⋯</button>
+    const menu = (cls) => `<div class="menu"><button class="${cls}" data-menu="${id}" aria-label="More actions for ${esc(s.title)}" aria-haspopup="true" title="More: export, re-chart, song details and cover, test a difficulty in Clone Hero, open the folder, remove">⋯</button>
           <div class="menulist" hidden>
-            ${cls.includes("card") ? `<button data-export="${id}" data-again="${s.exported ? 1 : ""}">${s.exported ? "Export again" : "Export to Clone Hero"}</button>` : ""}
-            <button data-rechart="${id}" ${j ? "disabled" : ""}>Re-chart with other settings…</button>
-            <button data-details="${id}">Song details &amp; cover…</button>
-            ${DIFFS.slice(1).map((d) => `<button data-test="${id}" data-diff="${d}" ${chExe ? "" : "disabled"}>Test in Clone Hero on ${DLABEL[d]}</button>`).join("")}
-            <button data-reveal="${id}">Open song folder</button>
-            <button data-remove="${id}" class="danger" ${j ? "disabled" : ""}>Remove from library…</button>
+            ${cls.includes("card") ? `<button data-export="${id}" data-again="${s.exported ? 1 : ""}" title="Copy this song into your Clone Hero songs folder (replaces the copy there); then Scan Songs in Clone Hero">${s.exported ? "Export again" : "Export to Clone Hero"}</button>` : ""}
+            <button data-rechart="${id}" ${j ? "disabled" : ""} title="Let the AI chart the whole song again, e.g. sparser or with fewer chords. The current chart is kept in its History">Re-chart with other settings…</button>
+            <button data-details="${id}" title="Title, artist, album, cover, background, highway, lyrics and parts">Song details &amp; cover…</button>
+            ${DIFFS.slice(1).map((d) => `<button data-test="${id}" data-diff="${d}" ${chExe ? "" : "disabled"} title="Open this song in Clone Hero on ${DLABEL[d]}: the bot plays it so you can watch">Test in Clone Hero on ${DLABEL[d]}</button>`).join("")}
+            <button data-reveal="${id}" title="Show the song's files (chart, audio, pictures) in File Explorer">Open song folder</button>
+            <button data-remove="${id}" class="danger" ${j ? "disabled" : ""} title="Delete this song from RiffChart (asks first). A copy already in Clone Hero stays there">Remove from library…</button>
           </div></div>`;
     cards.push(`<article class="scard${picked.has(s.id) ? " picked" : ""}" data-id="${id}">
       <a class="scover" href="${editorUrl(s.id)}" title="Open in the editor">${art ? `<img src="${art}" alt="" loading="lazy">` : `<span class="noart" aria-hidden="true">${esc((s.title || "?").slice(0, 1).toUpperCase())}</span>`}</a>
       <label class="pick" title="Select for a batch action"><input type="checkbox" data-pick="${id}" aria-label="Select ${esc(s.title)}" ${picked.has(s.id) ? "checked" : ""}></label>
       ${s.diff_guitar != null && s.diff_guitar !== "" ? `<span class="sdiff" title="Estimated guitar difficulty (0-6)">Diff ${esc(s.diff_guitar)}</span>` : ""}
-      <div class="sinfo"><a class="st" href="${editorUrl(s.id)}">${esc(s.title)}</a><span class="sa">${esc(s.artist)}</span>
+      <div class="sinfo"><a class="st" href="${editorUrl(s.id)}" title="Open in the editor">${esc(s.title)}</a><span class="sa">${esc(s.artist)}</span>
         <span class="sm">${fmtLen(s.length_s)} · Expert ${s.notes.expert ?? "–"} notes · ${when(s.charted)}</span>${exp}${state}${s.error ? `<div class="err">${esc(s.error)}</div>` : ""}</div>
-      <div class="sacts"><a class="btn small" href="${editorUrl(s.id)}">Edit</a>${testBtn("ghost small icon card", "")}${menu("quiet small icon card")}</div>
+      <div class="sacts"><a class="btn small" href="${editorUrl(s.id)}" title="Open in the editor: play it, fix notes, see it like the game">Edit</a>${testBtn("ghost small icon card", "")}${menu("quiet small icon card")}</div>
     </article>`);
     return `<tr data-id="${id}" class="${picked.has(s.id) ? "picked" : ""}">
       <td><div class="songcell"><label class="pick" title="Select for a batch action"><input type="checkbox" data-pick="${id}" ${picked.has(s.id) ? "checked" : ""}></label><div><a class="songlink" href="${editorUrl(s.id)}" title="Open in the editor">${s.art ? `<img class="thumb" src="/api/songs/${encodeURIComponent(s.id)}/file/${s.art}" alt="">` : `<span class="thumb none"></span>`}<span class="t">${esc(s.title)}</span><span class="a">${esc(s.artist)}</span></a>${exp}${state}${s.error ? `<div class="err">${esc(s.error)}</div>` : ""}</div></div></td>
       <td class="num">${notes}</td><td class="num">${fmtLen(s.length_s)}</td><td class="num">${esc(s.diff_guitar ?? "")}</td>
       <td class="when">${when(s.charted)}</td>
       <td><div class="acts">
-        <a class="btn small" href="${editorUrl(s.id)}">Edit</a>
+        <a class="btn small" href="${editorUrl(s.id)}" title="Open in the editor: play it, fix notes, see it like the game">Edit</a>
         ${testBtn("ghost small", "▶ Clone Hero")}
         <button class="ghost small" data-export="${id}" data-again="${s.exported ? 1 : ""}" title="Copy to your Clone Hero songs folder">${s.exported ? "Export again" : "Export"}</button>
         ${menu("ghost small icon")}

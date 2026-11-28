@@ -23,31 +23,31 @@
         <span class="drop-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></span>
         <div class="drop-text"><div class="drop-big">Drop songs here to chart them</div>
           <div class="drop-small">mp3, m4a, ogg, opus, webm, flac, wav or a music video &middot; about 1-2 minutes a song with a graphics card</div></div>
-        <label class="btn ghost browse">Browse files<input id="pick" type="file" multiple accept=".mp3,.m4a,.aac,.ogg,.opus,.webm,.flac,.wav,.mp4,.mkv,.mka,.wma" hidden></label>
+        <label class="btn ghost browse" title="Pick audio or music-video files to chart">Browse files<input id="pick" type="file" multiple accept=".mp3,.m4a,.aac,.ogg,.opus,.webm,.flac,.wav,.mp4,.mkv,.mka,.wma" hidden></label>
       </div>
       <form id="pathform" class="pathrow">
         <label class="pathlabel" for="pathin">Or paste a file or folder path</label>
-        <div class="pathline"><input id="pathin" type="text" placeholder="D:\Music\Album" autocomplete="off">
-        <button type="submit" class="ghost">Add</button></div>
+        <div class="pathline"><input id="pathin" type="text" placeholder="D:\Music\Album" autocomplete="off" title="Paste where a song or album is on this PC (a file or a whole folder), then press Add or Enter">
+        <button type="submit" class="ghost" title="Chart every song in that file or folder">Add</button></div>
       </form>
     </div>
     <details class="settings" id="settings">
-      <summary>Chart settings: <span id="setsum"></span></summary>
+      <summary title="How new songs are charted: difficulties, how busy, chords, what the notes follow, bass. Click to change">Chart settings: <span id="setsum"></span></summary>
       <div class="opts">
         <fieldset>
           <legend>Difficulties</legend>
-          <label><input type="checkbox" name="diff" value="expert" checked> Expert</label>
-          <label><input type="checkbox" name="diff" value="hard" checked> Hard</label>
-          <label><input type="checkbox" name="diff" value="medium" checked> Medium</label>
-          <label><input type="checkbox" name="diff" value="easy" checked> Easy</label>
+          <label title="Expert: every note of the part, all five frets"><input type="checkbox" name="diff" value="expert" checked> Expert</label>
+          <label title="Hard: fewer notes and chords than Expert, still five frets"><input type="checkbox" name="diff" value="hard" checked> Hard</label>
+          <label title="Medium: four frets (no orange), simpler rhythms"><input type="checkbox" name="diff" value="medium" checked> Medium</label>
+          <label title="Easy: three frets (green, red, yellow), mostly single notes on the beat"><input type="checkbox" name="diff" value="easy" checked> Easy</label>
         </fieldset>
         <fieldset>
           <legend>Note density <output id="densout">normal</output></legend>
-          <div class="slider"><span>sparser</span><input id="density" type="range" min="-1" max="1" step="0.1" value="0"><span>denser</span></div>
+          <div class="slider"><span>sparser</span><input id="density" type="range" title="Fewer or more notes than the AI would pick on its own. The middle is its natural choice" min="-1" max="1" step="0.1" value="0"><span>denser</span></div>
         </fieldset>
         <fieldset>
           <legend>Chords</legend>
-          <select id="chords">
+          <select id="chords" title="How many chords: Follow the song uses chords where the music has them">
             <option value="auto" selected>Follow the song</option>
             <option value="low">Fewer chords</option>
             <option value="mid">Some chords</option>
@@ -75,7 +75,7 @@
   <section class="card" id="queuecard" hidden>
     <div class="cardhead">
       <h2>Queue <span class="muted" id="queuesum"></span></h2>
-      <button class="ghost" id="clearjobs">Clear finished</button>
+      <button class="ghost" id="clearjobs" title="Remove finished and failed songs from this list (the songs stay in your library)">Clear finished</button>
     </div>
     <ul id="jobs" class="jobs"></ul>
   </section>
@@ -87,8 +87,8 @@
         <a id="feedback" class="btn ghost small" href="/api/reports/export" hidden title="Every spot you reported in the editor (F), in one small file to send to the developer: song names, times, your notes and the notes around each spot. No audio.">Feedback file</a>
         <button id="upall" class="ghost small" hidden title="Without re-charting: own tracks for bass, drums, vocals and keys (Clone Hero and YARG fade the parts you miss), lyrics, and backgrounds at your sharpness setting. Notes and edits stay as they are.">Bring up to date</button>
         <button id="tidy" class="ghost small" hidden title="Fix names left by downloads and converter sites">Tidy names…</button>
-        <input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter songs">
-        <label class="sortlbl">Sort <select id="sort"><option value="new">Newest first</option><option value="title">Title</option><option value="artist">Artist</option></select></label>
+        <input id="filter" type="search" placeholder="Filter" autocomplete="off" aria-label="Filter songs" title="Show only songs whose title or artist contains this">
+        <label class="sortlbl" title="The order of your songs">Sort <select id="sort"><option value="new">Newest first</option><option value="title">Title</option><option value="artist">Artist</option></select></label>
         <div class="seg" role="group" aria-label="View">
           <button type="button" class="seg-b" data-view="grid" aria-pressed="true" aria-label="Covers" title="Covers"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="currentColor"/></svg></button>
           <button type="button" class="seg-b" data-view="list" aria-pressed="false" aria-label="List" title="List"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -127,8 +127,8 @@
   <p class="muted">These names look like they came from a download or converter site. Untick anything that was
     right already. You can fix any song by hand later in its Song details.</p>
   <div id="tidylist" class="tidylist"></div>
-  <label class="tidyexp"><input type="checkbox" id="tidyexport" checked> Also update the copies in Clone Hero</label>
-  <div class="dlgbtns"><button class="ghost" id="tidy-cancel">Cancel</button><button id="tidy-go">Rename</button></div>
+  <label class="tidyexp" title="Also rename the songs already copied to your Clone Hero songs folder"><input type="checkbox" id="tidyexport" checked> Also update the copies in Clone Hero</label>
+  <div class="dlgbtns"><button class="ghost" id="tidy-cancel" title="Close without renaming anything">Cancel</button><button id="tidy-go" title="Rename the ticked songs">Rename</button></div>
 </dialog>
 
 <dialog id="rechart" class="dialog">
@@ -138,18 +138,18 @@
   <div class="opts">
     <fieldset>
       <legend>Difficulties</legend>
-      <label><input type="checkbox" name="rcdiff" value="expert" checked> Expert</label>
-      <label><input type="checkbox" name="rcdiff" value="hard" checked> Hard</label>
-      <label><input type="checkbox" name="rcdiff" value="medium" checked> Medium</label>
-      <label><input type="checkbox" name="rcdiff" value="easy" checked> Easy</label>
+      <label title="Expert: every note of the part, all five frets"><input type="checkbox" name="rcdiff" value="expert" checked> Expert</label>
+      <label title="Hard: fewer notes and chords than Expert, still five frets"><input type="checkbox" name="rcdiff" value="hard" checked> Hard</label>
+      <label title="Medium: four frets (no orange), simpler rhythms"><input type="checkbox" name="rcdiff" value="medium" checked> Medium</label>
+      <label title="Easy: three frets (green, red, yellow), mostly single notes on the beat"><input type="checkbox" name="rcdiff" value="easy" checked> Easy</label>
     </fieldset>
     <fieldset>
       <legend>Note density <output id="rc-densout">normal</output></legend>
-      <div class="slider"><span>sparser</span><input id="rc-density" type="range" min="-1" max="1" step="0.1" value="0"><span>denser</span></div>
+      <div class="slider"><span>sparser</span><input id="rc-density" type="range" title="Fewer or more notes than the AI would pick on its own. The middle is its natural choice" min="-1" max="1" step="0.1" value="0"><span>denser</span></div>
     </fieldset>
     <fieldset>
       <legend>Play along with</legend>
-      <select id="rc-follow">
+      <select id="rc-follow" title="What the notes follow: the guitar, or other instruments where the guitar is quiet or missing">
         <option value="auto">Guitar, and other instruments where it's quiet</option>
         <option value="guitar">Guitar only</option>
         <option value="all">The whole song's melody (little or no guitar)</option>
@@ -157,13 +157,13 @@
     </fieldset>
     <fieldset>
       <legend>Chords</legend>
-      <select id="rc-chords">
+      <select id="rc-chords" title="How many chords: Follow the song uses chords where the music has them">
         <option value="auto">Follow the song</option><option value="low">Fewer chords</option>
         <option value="mid">Some chords</option><option value="high">More chords</option>
       </select>
     </fieldset>
   </div>
-  <div class="dlgbtns"><button class="ghost" id="rc-cancel">Cancel</button><button id="rc-go">Re-chart</button></div>
+  <div class="dlgbtns"><button class="ghost" id="rc-cancel" title="Close without charting">Cancel</button><button id="rc-go" title="Chart the song again with these settings. The current chart and your edits are kept in its History">Re-chart</button></div>
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="details.js"></script>

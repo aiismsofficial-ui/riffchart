@@ -23,7 +23,7 @@ async function api(path, opts = {}) {
 function render() {
   const ch = S.clone_hero, first = !S.done;
   $("#about").innerHTML = `RiffChart ${esc(S.version || "")}` + (S.issues_url
-    ? ` · <a href="${esc(S.issues_url)}" target="_blank" rel="noopener">Report a problem</a> (include this version number)` : "");
+    ? ` · <a href="${esc(S.issues_url)}" target="_blank" rel="noopener" title="Open a GitHub issue: describe what went wrong (include this version number)">Report a problem</a> (include this version number)` : "");
   $("#intro").hidden = !first;
   $("#heading").textContent = first ? "Set up RiffChart" : "Settings";
   $("#back").hidden = first;
@@ -135,4 +135,34 @@ $("#save").addEventListener("click", async () => {
     links.forEach((a) => a.classList.toggle("on", a === cur));
   };
   window.addEventListener("scroll", mark, { passive: true }); mark();
+})();
+
+// tooltips for every control (new users: what each one does)
+(() => {
+  const tips = {
+    settings: "Clone Hero's settings.ini (usually Documents\Clone Hero\settings.ini). RiffChart reads your song folders from it and can switch the options below",
+    exe: "Where Clone Hero is installed, so ▶ Clone Hero and Test in Clone Hero can open a song straight in the game",
+    msexe: "Optional: where Moonscraper Chart Editor is, for Open in Moonscraper in Song details",
+    export: "Finished songs are copied here. Point it at a folder Clone Hero plays songs from (it can add it for you)",
+    register: "Add this folder to Clone Hero's song folders, so new songs show up after Scan Songs",
+    protin: "A folder RiffChart must never change, e.g. your other chart collections",
+    lyrics: "Where lyrics for new charts come from: online (lrclib.net) or written down from the singing on this PC",
+    basschart: "Also chart a bass part on all four difficulties (about doubles the charting time)",
+    keyschart: "Also chart a keys part where the song has piano or synth (experimental, rough)",
+    vidwebm: "Convert music videos to webm, the video format Clone Hero plays on every platform",
+    bgq: "How sharp animated backgrounds are made: sharper looks better but makes bigger files",
+    updcheck: "Show a note in the library when a newer RiffChart is out (checks GitHub once a day)",
+    save: "Save these settings (Clone Hero must be closed for its own options to change)",
+  };
+  const apply = () => {
+  for (const [id, t] of Object.entries(tips)) { const el = document.getElementById(id); if (el && !el.title) el.title = t; }
+  const add = document.querySelector("#addprot button"); if (add && !add.title) add.title = "Protect this folder";
+  document.querySelectorAll(".su-nav a").forEach((a) => { if (!a.title) a.title = `Go to ${a.textContent}`; });
+  document.querySelectorAll("#opts input, #protlist input").forEach((el) => {
+    const lab = el.closest("label");
+    if (lab && !lab.title) lab.title = el.closest("#protlist") ? "Ticked: RiffChart never writes inside this folder" : "Clone Hero's own option: switched in its settings when you Save (with Clone Hero closed)";
+  });
+  };
+  apply();
+  new MutationObserver(apply).observe(document.body, { childList: true, subtree: true });
 })();

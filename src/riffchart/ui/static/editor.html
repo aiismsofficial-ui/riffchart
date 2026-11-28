@@ -16,8 +16,8 @@
     <button data-part="guitar" title="The guitar part">Guitar</button><button data-part="bass" title="The bass part (its own notes, Undo and Save)">Bass</button><button data-part="keys" title="The keys part (its own notes, Undo and Save)">Keys</button>
   </nav>
   <nav class="tabs" id="tabs" aria-label="Difficulty">
-    <button data-diff="expert">Expert</button><button data-diff="hard">Hard</button>
-    <button data-diff="medium">Medium</button><button data-diff="easy">Easy</button>
+    <button data-diff="expert" title="Expert: every note (Alt+1)">Expert</button><button data-diff="hard" title="Hard: fewer notes and chords (Alt+2)">Hard</button>
+    <button data-diff="medium" title="Medium: four frets, simpler (Alt+3)">Medium</button><button data-diff="easy" title="Easy: three frets, mostly on the beat (Alt+4)">Easy</button>
     <button data-diff="all" title="All four side by side (V)">All 4</button>
   </nav>
   <div class="editbtns">
@@ -62,7 +62,7 @@
         <label title="Click on every note (C)"><input id="clap" type="checkbox"> Note clap <kbd>C</kbd></label>
         <label title="Click on every beat (M)"><input id="metro" type="checkbox"> Metronome <kbd>M</kbd></label>
         <span class="sync" title="Move the whole chart against the audio, for every player (saved in the chart). Notes early: move later. Shift+click = 20 ms. Keys: Shift+[ and Shift+]">Chart sync
-          <span><button id="syncearly" class="ghost small icon" aria-label="Move the chart 5 ms earlier">&minus;</button><b id="syncval">0 ms</b><button id="synclate" class="ghost small icon" aria-label="Move the chart 5 ms later">+</button></span></span>
+          <span><button id="syncearly" class="ghost small icon" aria-label="Move the chart 5 ms earlier" title="Move every note 5 ms earlier (Shift+click: 20 ms). Saved in the chart, for every player">&minus;</button><b id="syncval">0 ms</b><button id="synclate" class="ghost small icon" aria-label="Move the chart 5 ms later" title="Move every note 5 ms later (Shift+click: 20 ms). Saved in the chart, for every player">+</button></span></span>
         <span class="pvw" title="Where the song-list preview starts in Clone Hero and YARG (about 30 s, shown in teal beside the waveform)">Song-list preview
           <span><b id="pvval">–</b><button id="pvset" class="ghost small" title="Start the song-list preview at the playhead (on the bar line nearest to it)">Set here</button><button id="pvhear" class="ghost small icon" title="Play from the preview start" aria-label="Play the preview">&#9654;</button></span></span>
       </div>
@@ -75,7 +75,7 @@
     <button id="lyrbtn" class="quiet small" title="The song's lyrics: fix words, drag them on the waveform or tap along to time them, shift them all">Lyrics</button>
     <button id="histbtn" class="quiet small" title="Earlier versions of this chart: look at one, then Save to restore it">History</button>
     <div class="popwrap">
-      <button type="button" id="morebtn" class="quiet small icon" aria-expanded="false" aria-controls="morepop" aria-label="More tools">⋯</button>
+      <button type="button" id="morebtn" class="quiet small icon" aria-expanded="false" aria-controls="morepop" aria-label="More tools" title="More tools: Easier from Expert, Report a spot">⋯</button>
       <div id="morepop" class="pop right" hidden>
         <button id="lowerbtn" class="quiet small" title="Make Hard, Medium and Easy again from the Expert you see now, the way a fresh chart makes them (one Undo step; nothing is saved until you Save)">Easier from Expert</button>
         <button id="rptbtn" class="quiet small" title="Flag a place where the chart goes wrong (F), with a short note, for the feedback file">Report a spot <kbd>F</kbd></button>
@@ -90,13 +90,13 @@
   <div id="tip" class="tip" hidden></div>
   <aside id="issues" class="issues" hidden aria-label="Playability problems">
     <div class="ihead"><b id="ititle">Problems</b>
-      <label class="muted"><input type="checkbox" id="iwarn" checked> warnings</label>
-      <button class="ghost small" id="iclose" aria-label="Close">✕</button></div>
+      <label class="muted"><input type="checkbox" id="iwarn" checked title="Also list warnings (playable but awkward spots), not only errors"> warnings</label>
+      <button class="ghost small" id="iclose" aria-label="Close" title="Close this panel">✕</button></div>
     <ol id="ilist"></ol>
   </aside>
   <aside id="rechart" class="issues rcpanel" hidden aria-label="Re-chart a section">
     <div class="ihead"><b>Re-chart a section</b>
-      <button class="ghost small" id="rcclose" aria-label="Close">✕</button></div>
+      <button class="ghost small" id="rcclose" aria-label="Close" title="Close this panel">✕</button></div>
     <div class="rcbody">
       <div class="rcrange">
         <div class="rcbound"><span class="muted">From bar</span> <b id="rcfrom">–</b>
@@ -108,37 +108,37 @@
           <button class="ghost small" id="rchere" title="The named section, or 8 bars, at the playhead">At the playhead</button></div>
       </div>
       <div class="rcdiffs" id="rcdiffs">
-        <label><input type="checkbox" value="expert" checked> Expert</label><label><input type="checkbox" value="hard" checked> Hard</label>
-        <label><input type="checkbox" value="medium" checked> Medium</label><label><input type="checkbox" value="easy" checked> Easy</label>
+        <label title="Re-chart Expert too"><input type="checkbox" value="expert" checked> Expert</label><label title="Re-chart Hard too"><input type="checkbox" value="hard" checked> Hard</label>
+        <label title="Re-chart Medium too"><input type="checkbox" value="medium" checked> Medium</label><label title="Re-chart Easy too"><input type="checkbox" value="easy" checked> Easy</label>
       </div>
       <button id="rctake" title="Chart this section again (Shift+R)">New take</button>
       <div class="muted rcstatus" id="rcstatus" role="status"></div>
       <ol class="rctakes" id="rctakes"></ol>
-      <label class="rcloop"><input type="checkbox" id="rcloop" checked> Loop the section when playing</label>
+      <label class="rcloop"><input type="checkbox" id="rcloop" checked title="Loop the section while you listen to the takes"> Loop the section when playing</label>
       <div class="rcrow rcend"><button class="ghost small" id="rcorig" title="Put the notes that were there before back">Back to original</button>
         <button class="small" id="rckeep" title="Keep the take you hear now and close (Undo still works)">Keep this take</button></div>
-      <details class="rcstyle" id="rcstyle"><summary>Style for new takes <span class="muted" id="rcstylenote"></span></summary>
+      <details class="rcstyle" id="rcstyle"><summary title="How busy the new takes are, how many chords, and what they follow">Style for new takes <span class="muted" id="rcstylenote"></span></summary>
       <label class="rcfield">Note density <output id="rcdensout">normal</output>
-        <span class="slider"><span class="muted">sparser</span><input id="rcdensity" type="range" min="-1" max="1" step="0.1" value="0"><span class="muted">denser</span></span></label>
+        <span class="slider"><span class="muted">sparser</span><input id="rcdensity" type="range" min="-1" max="1" step="0.1" value="0" title="Fewer or more notes in new takes than the AI would pick on its own"><span class="muted">denser</span></span></label>
       <label class="rcfield">Play along with
-        <select id="rcfollow"><option value="auto">Guitar, and other instruments where it's quiet</option>
+        <select id="rcfollow" title="What new takes follow: the guitar, or other instruments where the guitar is quiet"><option value="auto">Guitar, and other instruments where it's quiet</option>
           <option value="guitar">Guitar only</option><option value="all">The whole song's melody</option></select></label>
       <label class="rcfield">Chords
-        <select id="rcchords"><option value="auto">Follow the song</option><option value="low">Fewer chords</option>
+        <select id="rcchords" title="How many chords new takes use"><option value="auto">Follow the song</option><option value="low">Fewer chords</option>
           <option value="mid">Some chords</option><option value="high">More chords</option></select></label>
       </details>
     </div>
   </aside>
   <aside id="history" class="issues histpanel" hidden aria-label="Earlier versions">
     <div class="ihead"><b>Earlier versions</b>
-      <button class="ghost small" id="hclose" aria-label="Close">✕</button></div>
+      <button class="ghost small" id="hclose" aria-label="Close" title="Close this panel">✕</button></div>
     <p class="muted hnote">Each save and re-chart keeps the version it replaced. Open one to look at it here;
       Save makes it the chart again (what you have now is kept too), Undo goes back.</p>
     <ol id="hlist"></ol>
   </aside>
   <aside id="tempo" class="issues histpanel tempopanel" hidden aria-label="Tempo map">
     <div class="ihead"><b>Tempo map</b>
-      <button class="ghost small" id="tclose" aria-label="Close">✕</button></div>
+      <button class="ghost small" id="tclose" aria-label="Close" title="Close this panel">✕</button></div>
     <p class="muted hnote">Notes sit on beats, so they move with the tempo. <b>Drag a beat line on the waveform</b>
       to where the beat really is: the tempo before it stretches to fit and nothing after the next marker moves.
       <b>Lock</b> a marker (padlock) to keep it at its time when you change a tempo before it.</p>
@@ -151,15 +151,15 @@
   </aside>
   <aside id="reports" class="issues histpanel" hidden aria-label="Reported spots">
     <div class="ihead"><b>Reported spots</b>
-      <button class="ghost small" id="rclose2" aria-label="Close">✕</button></div>
+      <button class="ghost small" id="rclose2" aria-label="Close" title="Close this panel">✕</button></div>
     <p class="muted hnote">Places where the chart goes wrong, with your note. The library's <b>Feedback file</b> puts
       them all in one small file (song names, times, notes; no audio) you can send to the developer.</p>
-    <div class="trow" style="padding:6px 12px"><button class="small" id="rhere">⚑ Report the playhead (F)</button></div>
+    <div class="trow" style="padding:6px 12px"><button class="small" id="rhere" title="Flag the spot at the playhead as wrong, with a short note, for the feedback file (F)">⚑ Report the playhead (F)</button></div>
     <ol id="rlist"></ol>
   </aside>
   <aside id="lyricspanel" class="issues histpanel lyrpanel" hidden aria-label="Lyrics">
     <div class="ihead"><b>Lyrics</b> <span class="muted" id="lsrc"></span>
-      <button class="ghost small" id="lclose" aria-label="Close">✕</button></div>
+      <button class="ghost small" id="lclose" aria-label="Close" title="Close this panel">✕</button></div>
     <p class="muted hnote">Change a line's words in its box (Enter). <b>Drag a word on the waveform</b> to where
       it's sung, or use <b>Tap timing</b>: play and press <kbd>W</kbd> as each yellow word starts. "Hel- lo" shows
       as "Hello" in the game. Save writes them into the chart.</p>
@@ -175,7 +175,7 @@
 
 <footer class="keys muted">
   <details>
-    <summary><kbd>Space</kbd> play · <b>click</b> add note · <b>drag</b> move · <b>right-click</b> delete · <b>drag tail end</b> sustain · <kbd>Ctrl</kbd>+<kbd>S</kbd> save — all shortcuts</summary>
+    <summary title="Click for every keyboard shortcut"><kbd>Space</kbd> play · <b>click</b> add note · <b>drag</b> move · <b>right-click</b> delete · <b>drag tail end</b> sustain · <kbd>Ctrl</kbd>+<kbd>S</kbd> save — all shortcuts</summary>
     <div class="keygrid">
       <div><h4>Navigate</h4>
         <p><kbd>Wheel</kbd> scroll · <kbd>Ctrl</kbd>+<kbd>Wheel</kbd> note speed (zoom) · <kbd>+</kbd><kbd>-</kbd> note speed · <kbd>G</kbd> game view · <kbd>P</kbd> play along (in the game view)</p>
